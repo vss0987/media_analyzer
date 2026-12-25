@@ -7,15 +7,14 @@ from pathlib import Path
 
 import pandas as pd
 from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
-
-from fastapi.responses import HTMLResponse
+from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.staticfiles import StaticFiles
 
-from app.agent import check_llm_analysis, LLMError
-from app.config import (
+from agent import check_llm_analysis, LLMError
+from config import (
     SID_RE, cleanup_sessions, drop_session, session_dir, session_files,
 )
-from app.services import (
+from services import (
     load_data, build_result, missing_columns, REQUIRED_COLS, URL_COL, TITLE_COL,
 )
 
@@ -75,7 +74,7 @@ STOPWORDS = {
     "спорт", "спорта", "спорту", "спорте", "спортивный", "спортивная", "спортивные",
     "гимнастика", "гимнастики", "гимнастике",
     "винер",
-    "ии",  # на всякий случай, хотя len < 4
+    "ии",
 }
 
 
@@ -152,7 +151,7 @@ def upload(file: UploadFile = File(...), sid: str = Depends(get_sid)):
     if df.empty:
         raise HTTPException(status_code=422, detail="В файле нет строк")
 
-    cleanup_sessions()  # заодно убираем чужие просроченные сессии
+    cleanup_sessions()  # убираем просроченные сессии
     folder = session_dir(sid)
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / name
@@ -171,39 +170,18 @@ def clear_session(sid: str = Depends(get_sid)):
     return {"cleared": True}
 
 
-STATIC = Path(__file__).parent.parent / "static"
+STATIC = Path(__file__).parent / "static"
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
 @app.get("/docs", include_in_schema=False)
 def custom_swagger_ui():
-    html_content = """
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <meta charset="UTF-8">
-        <title>Media Analyzer - Swagger UI</title>
-        <link rel="stylesheet" type="text/css" href="/static/swagger/swagger-ui.css" />
-    </head>
-    <body>
-        <div id="swagger-ui"></div>
-        <script src="/static/swagger/swagger-ui-bundle.js" charset="UTF-8"></script>
-        <script>
-        window.onload = function() {{
-            window.ui = SwaggerUIBundle({{
-                url: "/openapi.json",
-                dom_id: '#swagger-ui',
-                presets: [
-                    SwaggerUIBundle.presets.apis
-                ]
-            }});
-        }};
-        </script>
-        <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
-    </body>
-    </html>
-    """
-    return HTMLResponse(content=html_content)
+    return get_swagger_ui_html(
+        openapi_url=app.openapi_url,
+        title=app.title + " - Swagger UI",
+        swagger_js_url="/static/swagger/swagger-ui-bundle.js",
+        swagger_css_url="/static/swagger/swagger-ui.css",
+    )
 
 
 def main() -> None:
