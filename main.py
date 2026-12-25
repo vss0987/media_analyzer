@@ -27,12 +27,12 @@ def load_titles(files: Sequence[str] | None = None) -> pd.Series:
         try:
             df = pd.read_excel(f)
         except FileNotFoundError:
-            print(f"✗ Файл не найден, пропускаю: {f}")
+            print(f"✗ Файл не найден : {f}")
             continue
 
         col = _find_title_column(df)
         if col is None:
-            print(f"✗ В файле {f} не найден столбец с заголовками, пропускаю")
+            print(f"✗ В файле {f} не найден столбец с заголовками")
             continue
         frames.append(df[col].rename("Заголовок"))
 

@@ -19,7 +19,6 @@ from services import (
 )
 
 app = FastAPI(title="Media Analyzer", docs_url=None)
-# app = FastAPI(title="Media Analyzer")
 
 RESULT_XLSX = Path(__file__).parent / "result.xlsx"
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
@@ -75,7 +74,7 @@ STOPWORDS = {
     "спорт", "спорта", "спорту", "спорте", "спортивный", "спортивная", "спортивные",
     "гимнастика", "гимнастики", "гимнастике",
     "винер",
-    "ии",  # на всякий случай, хотя len < 4
+    "ии",
 }
 
 
@@ -152,7 +151,7 @@ def upload(file: UploadFile = File(...), sid: str = Depends(get_sid)):
     if df.empty:
         raise HTTPException(status_code=422, detail="В файле нет строк")
 
-    cleanup_sessions()  # заодно убираем чужие просроченные сессии
+    cleanup_sessions()  # убираем просроченные сессии
     folder = session_dir(sid)
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / name
