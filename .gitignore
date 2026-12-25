@@ -19,3 +19,6 @@ result.xlsx
 *.tgz
 
 uv.lock
+
+help command
+

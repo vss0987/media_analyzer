@@ -13,6 +13,12 @@
 - Показывает дашборд на Streamlit: метрики тем, таблица изданий, ссылки с темами.
 - Покрыт тестами (`pytest`, 19 тестов) и CI (GitHub Actions).
 
+## Скриношты
+[![Главное окно](docs/screenshot_3.png)](docs/screenshots/main-window.png)
+[![Главное окно](docs/screenshot_4.png)](docs/screenshots/main-window.png)
+[![Главное окно](docs/screenshot_1.png)](docs/screenshots/main-window.png)
+[![Главное окно](docs/screenshot_2.png)](docs/screenshots/main-window.png)
+
 ## Стек
 
 - **Python 3.12**
