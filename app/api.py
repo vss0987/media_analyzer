@@ -1,7 +1,6 @@
 import ast
 import io
 import logging
-import os
 import re
 from pathlib import Path
 
@@ -17,6 +16,12 @@ from config import (
 from services import (
     load_data, build_result, missing_columns, REQUIRED_COLS, URL_COL, TITLE_COL,
 )
+
+import sys
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 
 app = FastAPI(title="Media Analyzer", docs_url=None)
 
