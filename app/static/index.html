@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media Analyzer</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top" style="justify-content:space-between; display:flex;">
+    <div style="display:flex; align-items:baseline; gap:.75rem;">
+      <h1>Media Analyzer</h1>
+      <span>скачивания материалов по изданиям</span>
+    </div>
+    <button class="ghost" id="uploadBtn">Загрузить файл</button>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="layout">
+    <div>
+      <input type="text" id="search" placeholder="Найти издание…">
+      <div class="card scroll" style="margin-top:.6rem;">
+        <table id="editionsTable">
+          <thead>
+            <tr>
+              <th style="width:32px"></th>
+              <th>Издание</th>
+              <th style="width:45%">Скачиваний</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="empty" id="editionsCaption"></div>
+    </div>
+
+    <div>
+      <div class="tabs">
+        <button class="tab active" data-tab="links">Ссылки</button>
+        <button class="tab" data-tab="themes">Темы</button>
+      </div>
+      <div id="tabLinks">
+        <div class="sec" id="linksTitle"></div>
+        <div class="card scroll">
+          <table id="linksTable">
+            <thead><tr><th>Заголовок</th><th>Ссылка</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="tabThemes" style="display:none;">
+        <div id="themesBox"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <button class="close" id="modalClose">✕</button>
+    <h3>Загрузить файл</h3>
+
+    <label class="upload-box" for="fileInput">
+      <span class="upload-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round"
+             stroke-linejoin="round" style="vertical-align:-2px;margin-right:.35rem">
+          <path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/>
+        </svg>
+        Upload
+      </span>
+      <span class="upload-hint" id="fileLabel">200MB per file • XLSX</span>
+      <input type="file" id="fileInput" accept=".xlsx" multiple hidden>
+    </label>
+
+    <div class="hint">Столбцы: Компания, Дата публикации, Скачивание, URL страницы файла, Заголовок файла. Данные видны только в этой сессии: после обновления страницы файл нужно загрузить заново.</div>
+
+    <button class="primary wide" id="uploadConfirm" disabled>Добавить в данные</button>
+    <button class="ghost wide" id="clearBtn" style="margin-top:.5rem;">Очистить данные</button>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

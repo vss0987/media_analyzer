@@ -12,6 +12,9 @@ from app.config import get_files
 from app.llm import get_llm
 from app.main import load_titles
 
+import socket
+from datetime import datetime
+
 MAX_TITLES_FOR_PROMPT = 100
 MAX_THEMES = 10
 
@@ -49,9 +52,12 @@ def _build_prompt(titles: list[str]) -> str:
 
 def _ask_llm(prompt: str) -> str:
     try:
-        return get_llm(temperature=0.1).invoke(prompt).content.strip()
+        msg = get_llm(temperature=0.1).invoke(prompt)
     except Exception as e:
         raise LLMError(f"Ошибка вызова LLM: {type(e).__name__}: {e}") from e
+    usage = getattr(msg, "response_metadata", {}).get("token_usage")
+    print(f"DEBUG LLM CALL tokens={usage}", flush=True)
+    return msg.content.strip()
 
 
 def _parse_themes(raw: str) -> list[dict] | None:
@@ -173,34 +179,34 @@ def analyze_themes(titles: pd.Series, themes: list[dict]) -> list[dict]:
 # ---------- оркестрация ----------
 
 def check_llm_analysis(files: Sequence[str] | None = None) -> list[dict] | None:
-    """Загружает заголовки, спрашивает LLM, считает темы.
-
-    Кэш проверяется по файлам (имя + mtime) ДО чтения Excel —
-    повторный запрос не читает .xlsx.
-
-    Возвращает список тем с matched_count или None, если заголовков нет.
-    Бросает LLMError, если LLM не ответил / вернул мусор.
-    """
     files = get_files() if files is None else list(files)
     if not files:
         return None
 
     key = files_key(files)
+    print(f"DEBUG themes key={key} files={files}")
     cached = cache_get(key)
+    print(f"DEBUG themes cached={cached is not None}")
     if cached is not None:
         return cached
 
     try:
         titles = load_titles(files).dropna().astype(str).str.strip()
-    except ValueError:  # ни в одном файле нет столбца с заголовками
+    except ValueError:
         return None
     titles = titles[titles != ""]
     if titles.empty:
         return None
 
     themes = get_themes_from_llm(titles)
+    # result = analyze_themes(titles, themes)
     result = analyze_themes(titles, themes)
-    cache_set(key, result)
+    stamp = f"{datetime.now().astimezone():%d.%m %H:%M:%S %z}, {socket.gethostname()}"
+    for t in result:
+        t["computed_at"] = stamp
+    cache_set(key, result, ttl_seconds=30 * 24 * 3600)
+    # cache_set(key, result)
+    print(f"DEBUG themes set key={key}")
     return result
 
 

@@ -14,6 +14,8 @@ from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.staticfiles import StaticFiles
 
+from fastapi.responses import FileResponse
+
 from agent import check_llm_analysis, LLMError
 from config import (
     SID_RE, cleanup_sessions, drop_session, session_dir, session_files,
@@ -177,6 +179,10 @@ def clear_session(sid: str = Depends(get_sid)):
 STATIC = Path(__file__).parent / "static"
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+@app.get("/", include_in_schema=False)
+def root():
+    return FileResponse(STATIC / "index.html")
 
 
 @app.get("/docs", include_in_schema=False)
