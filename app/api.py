@@ -175,6 +175,7 @@ def clear_session(sid: str = Depends(get_sid)):
 
 
 STATIC = Path(__file__).parent / "static"
+
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
