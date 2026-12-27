@@ -35,38 +35,53 @@
 
 ```
 media_analyzer/
+├── docs/
+│   ├── screenshot_1.png
+│   ├── screenshot_2.png
+│   ├── screenshot_3.png
+│   └── screenshot_4.png
 ├── app/
+│   ├── data/
+│   │   └── session/
+│   ├── static/
+│   │   ├── swagger/      # локальный Swagger UI (без CDN)
+│   │   │   ├── swagger-ui.css
+│   │   │   └── swagger-ui-bundle.js
+│   │   ├── app.js
+│   │   ├── index.html
+│   │   └── style.css
 │   ├── __init__.py
 │   ├── api.py            # FastAPI-приложение, эндпоинты
 │   ├── agent.py          # вызов LLM, валидация ответа, подсчёт тем
-│   ├── app.py            # GUI-оркестрация (pick_files → load → build)
+│   ├── entrypoint.py            # GUI-оркестрация (pick_files → load → build)
 │   ├── cache.py          # Redis-кэш (files_key по mtime)
 │   ├── config.py         # .env, FILES, SID_RE, session-хелперы
 │   ├── dashboard.py      # Streamlit-дашборд
 │   ├── llm.py            # обёртка над GigaChat
 │   ├── main.py           # load_titles (чтение .xlsx)
-│   ├── parser.py         # парсинг (если используется)
 │   ├── services.py       # load_data, build_result, human, compute_stats
 │   ├── themes.py         # best_theme (STOPWORDS, веса)
 │   └── ui.py             # tkinter-диалог выбора файлов
 ├── tests/
+│   ├── __init__.py
 │   ├── conftest.py       # фикстуры: sample_xlsx, mock_llm
 │   ├── test_agent.py
 │   ├── test_api.py
 │   ├── test_services.py
-│   └── test_themes.py
-├── static/
-│   └── swagger/          # локальный Swagger UI (без CDN)
-├── data/                 # .xlsx (в .gitignore)
-├── .github/workflows/
-│   ├── ci.yml            # pytest на push/PR
-│   └── wake.yml          # пинг Streamlit-приложения
+│   └── test_themes.py # .xlsx (в .gitignore)
+├── .github/
+│    └── workflows/
+│        ├── ci.yml            # pytest на push/PR
+│        └── wake.yml          # пинг Streamlit-приложения
 ├── Dockerfile
+├── cinfig.toml
 ├── Dockerfile.dashboard
 ├── docker-compose.yml
 ├── pyproject.toml
 ├── .env.example
 ├── .gitignore
+├── .dockerignore
+├── wake.py
 └── README.md
 ```
 

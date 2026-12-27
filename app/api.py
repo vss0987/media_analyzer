@@ -1,5 +1,5 @@
-import sys
 import os
+import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -194,6 +194,10 @@ def custom_swagger_ui():
         swagger_css_url="/static/swagger/swagger-ui.css",
     )
 
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    return FileResponse(STATIC / "favicon.ico")
 
 def main() -> None:
     """Точка входа для `media-analyzer` (см. [project.scripts])."""
