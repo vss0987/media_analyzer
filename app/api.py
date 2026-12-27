@@ -178,6 +178,10 @@ def clear_session(sid: str = Depends(get_sid)):
 
 STATIC = Path(__file__).parent / "static"
 
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    return FileResponse(STATIC / "favicon.png")
+
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 @app.get("/", include_in_schema=False)
@@ -193,11 +197,6 @@ def custom_swagger_ui():
         swagger_js_url="/static/swagger/swagger-ui-bundle.js",
         swagger_css_url="/static/swagger/swagger-ui.css",
     )
-
-
-@app.get("/favicon.ico", include_in_schema=False)
-async def favicon():
-    return FileResponse(STATIC / "favicon.ico")
 
 def main() -> None:
     """Точка входа для `media-analyzer` (см. [project.scripts])."""
